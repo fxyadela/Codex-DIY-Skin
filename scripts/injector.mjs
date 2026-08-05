@@ -43,7 +43,7 @@ const stableTestidLiteral = (testid) => {
   }
   return JSON.stringify(`[data-testid="${testid}"]`);
 };
-const SKIN_VERSION = "1.5.11";
+const SKIN_VERSION = "1.6.0";
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const CDP_ID_PATTERN = /^[A-Za-z0-9._-]{1,200}$/;
 const MAX_ART_BYTES = 10 * 1024 * 1024;
@@ -51,6 +51,11 @@ const MAX_SAFE_CSS_BYTES = 256 * 1024;
 const MAX_CONTROLLER_UPLOAD_BYTES = 50 * 1024 * 1024;
 const MAX_CONTROLLER_ENVELOPE_BYTES = 70 * 1024 * 1024;
 const MAX_CONTROLLER_THEMES = 200;
+const MAX_CONTROLLER_PREFERENCES_BYTES = 4 * 1024;
+const CONTROLLER_PREFERENCES_FILENAME = "controller-preferences.json";
+const DEFAULT_SURFACE_OPACITY = 1;
+const MIN_SURFACE_OPACITY = 0.65;
+const MAX_SURFACE_OPACITY = 1;
 const OPERATION_UI_HOST_ID = "chatgpt-dream-skin-operation";
 const OPERATION_UI_REGISTRY_KEY = "__CHATGPT_DREAM_SKIN_OPERATION_UI__";
 const OPERATION_KINDS = new Set(["apply", "pause", "switch"]);
@@ -825,7 +830,7 @@ export async function buildControllerPayload(config) {
   return payload;
 }
 
-async function readStableBoundedJson(filePath, label, maximumBytes) {
+async function readStableBoundedJson(filePath, label, maximumBytes, { privateFile = false } = {}) {
   let handle;
   try {
     handle = await fs.open(filePath, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0));
@@ -837,6 +842,9 @@ async function readStableBoundedJson(filePath, label, maximumBytes) {
     const before = await handle.stat();
     if (!before.isFile() || before.size < 1 || before.size > maximumBytes) {
       throw new Error(`${label} must be a non-empty bounded regular file`);
+    }
+    if (privateFile && ((before.mode & 0o077) !== 0 || before.nlink !== 1)) {
+      throw new Error(`${label} must be a private single-link file`);
     }
     const bytes = await handle.readFile();
     const after = await handle.stat();
@@ -857,6 +865,102 @@ async function readStableBoundedJson(filePath, label, maximumBytes) {
   } finally {
     await handle.close();
   }
+}
+
+export function normalizeControllerSurfaceOpacity(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error("内容玻璃层透明度必须是数字。");
+  }
+  if (value < MIN_SURFACE_OPACITY || value > MAX_SURFACE_OPACITY) {
+    throw new Error("内容玻璃层透明度必须在 65% 到 100% 之间。");
+  }
+  const percentage = Math.round(value * 100);
+  return percentage / 100;
+}
+
+async function controllerStateRoot(themeDir) {
+  if (!themeDir) throw new Error("The controller requires an active macOS theme directory");
+  const requested = path.resolve(path.dirname(themeDir));
+  const stat = await fs.lstat(requested);
+  if (!stat.isDirectory() || stat.isSymbolicLink()) {
+    throw new Error("Dream Skin state root must be a real directory");
+  }
+  return fs.realpath(requested);
+}
+
+export async function loadControllerPreferences(themeDir) {
+  const stateRoot = await controllerStateRoot(themeDir);
+  const preferencesPath = path.join(stateRoot, CONTROLLER_PREFERENCES_FILENAME);
+  let preferences;
+  try {
+    preferences = await readStableBoundedJson(
+      preferencesPath,
+      "Dream Skin controller preferences",
+      MAX_CONTROLLER_PREFERENCES_BYTES,
+      { privateFile: true },
+    );
+  } catch (error) {
+    if (error.code === "ENOENT") return { surfaceOpacity: DEFAULT_SURFACE_OPACITY };
+    throw error;
+  }
+  assertControllerKeys(
+    preferences,
+    ["schemaVersion", "surfaceOpacity"],
+    ["schemaVersion", "surfaceOpacity"],
+    "Controller preferences",
+  );
+  if (preferences.schemaVersion !== 1) {
+    throw new Error("Controller preferences have an unsupported schema");
+  }
+  return { surfaceOpacity: normalizeControllerSurfaceOpacity(preferences.surfaceOpacity) };
+}
+
+export async function writeControllerSurfaceOpacity(themeDir, value) {
+  const surfaceOpacity = normalizeControllerSurfaceOpacity(value);
+  const stateRoot = await controllerStateRoot(themeDir);
+  const preferencesPath = path.join(stateRoot, CONTROLLER_PREFERENCES_FILENAME);
+  try {
+    const existing = await fs.lstat(preferencesPath);
+    if (!existing.isFile() || existing.isSymbolicLink() || existing.nlink !== 1) {
+      throw new Error("Controller preferences must be a private regular file");
+    }
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+
+  const temporaryPath = path.join(
+    stateRoot,
+    `.${CONTROLLER_PREFERENCES_FILENAME}.${randomUUID()}.tmp`,
+  );
+  const bytes = `${JSON.stringify({ schemaVersion: 1, surfaceOpacity }, null, 2)}\n`;
+  let handle;
+  try {
+    handle = await fs.open(
+      temporaryPath,
+      fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL
+        | (fsConstants.O_NOFOLLOW ?? 0),
+      0o600,
+    );
+    await handle.writeFile(bytes, "utf8");
+    await handle.sync();
+    await handle.close();
+    handle = null;
+    await fs.rename(temporaryPath, preferencesPath);
+    try {
+      const directory = await fs.open(stateRoot, fsConstants.O_RDONLY);
+      try {
+        await directory.sync();
+      } finally {
+        await directory.close();
+      }
+    } catch (error) {
+      console.error(`[dream-skin] controller preference directory sync failed: ${error.message}`);
+    }
+  } finally {
+    if (handle) await handle.close().catch(() => {});
+    await fs.rm(temporaryPath, { force: true }).catch(() => {});
+  }
+  return { surfaceOpacity };
 }
 
 function controllerThemeId(value) {
@@ -944,9 +1048,16 @@ export async function loadControllerState(themeDir) {
     id: controllerText(active.theme.id, "current"),
     name: controllerText(active.theme.name, active.theme.id || "当前主题"),
   };
+  let surfaceOpacity = DEFAULT_SURFACE_OPACITY;
+  try {
+    ({ surfaceOpacity } = await loadControllerPreferences(themeDir));
+  } catch (error) {
+    console.error(`[dream-skin] controller preferences read failed: ${error.message}`);
+  }
   return {
     session,
     activeTheme,
+    surfaceOpacity,
     themes: await collectControllerThemeCatalog(themeDir, activeTheme.id),
   };
 }
@@ -1021,6 +1132,14 @@ async function handleControllerAction(themeDir, action, payload) {
     }
     await runControllerScript("delete-theme-macos.sh", ["--id", themeId]);
     return controllerResult(themeDir, "主题已移到可恢复目录。");
+  }
+  if (action === "set-surface-opacity") {
+    assertControllerKeys(payload, ["value"], ["value"], "Surface opacity payload");
+    const { surfaceOpacity } = await writeControllerSurfaceOpacity(themeDir, payload.value);
+    return controllerResult(
+      themeDir,
+      `内容玻璃层已调整为 ${Math.round(surfaceOpacity * 100)}%。`,
+    );
   }
   if (action === "upload-theme") {
     const upload = decodeControllerUpload(payload);

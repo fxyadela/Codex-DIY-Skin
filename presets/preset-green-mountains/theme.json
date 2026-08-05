@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "preset-green-mountains",
+  "name": "绿色山水 · Green Mountains",
+  "brandSubtitle": "CODEX DIY SKIN",
+  "tagline": "慢一点，专注眼前这一刻。",
+  "projectPrefix": "选择项目 · ",
+  "projectLabel": "◉  选择项目",
+  "statusText": "GREEN MOUNTAINS ONLINE",
+  "quote": "LIVE THE MOMENT",
+  "image": "background.jpg",
+  "appearance": "auto",
+  "art": {
+    "focusX": 0.5,
+    "focusY": 0.5,
+    "safeArea": "left",
+    "taskMode": "ambient"
+  },
+  "colors": {
+    "background": "#071116",
+    "panel": "#0B1A20",
+    "panelAlt": "#10272C",
+    "accent": "#7CFF46",
+    "accentAlt": "#B8FF3D",
+    "secondary": "#36D7E8",
+    "highlight": "#86B890",
+    "text": "#E9FFF1",
+    "muted": "#9EBDB3",
+    "line": "rgba(124, 255, 70, .28)"
+  },
+  "promoTitle": "Codex DIY Skin",
+  "promoSub": "Green Mountains",
+  "promoUrl": "https://github.com/fxyadela/Codex-DIY-Skin"
+}

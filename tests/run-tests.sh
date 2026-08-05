@@ -86,9 +86,9 @@ UPDATE_JSON="$({
 })"
 "$NODE" -e '
   const value = JSON.parse(process.argv[1]);
-  if (value.currentVersion !== "v1.5.11" || value.latestVersion !== "v9.8.7") process.exit(1);
+  if (value.currentVersion !== "v1.6.0" || value.latestVersion !== "v9.8.7") process.exit(1);
   if (!value.updateAvailable) process.exit(1);
-  if (value.releaseUrl !== "https://github.com/Fei-Away/Codex-Dream-Skin/releases/latest") process.exit(1);
+  if (value.releaseUrl !== "https://github.com/fxyadela/Codex-DIY-Skin/releases/latest") process.exit(1);
 ' "$UPDATE_JSON"
 if /usr/bin/grep -R -n -E --exclude-dir='.build' \
   'xattr|spctl[[:space:]]+--master-disable' \
@@ -233,7 +233,7 @@ STANDALONE_DOCS="$TMP/standalone-source-docs"
 /bin/mkdir -p "$STANDALONE_ROOT" \
   "$STANDALONE_DOCS/images/gallery" "$STANDALONE_DOCS/images/presets"
 /usr/bin/printf '%s\n' \
-  'macos/presets/preset-arina-hashimoto/ macos/assets/portal-hero.png macos/NOTICE.md windows/assets/theme.json' \
+  'macos/presets/preset-arina-hashimoto/ macos/assets/green-mountains.jpg macos/NOTICE.md windows/assets/theme.json' \
   > "$STANDALONE_DOCS/reference-background-prompt-guide.md"
 /bin/cp "$STANDALONE_DOCS/reference-background-prompt-guide.md" \
   "$STANDALONE_DOCS/reference-background-prompt-guide.en.md"
@@ -251,7 +251,7 @@ STANDALONE_DOCS="$TMP/standalone-source-docs"
 "$ROOT/scripts/prepare-standalone-docs.sh" "$STANDALONE_ROOT" "$STANDALONE_DOCS"
 /usr/bin/grep -F -q 'presets/preset-arina-hashimoto/' \
   "$STANDALONE_ROOT/docs/reference-background-prompt-guide.md"
-/usr/bin/grep -F -q 'assets/portal-hero.png' \
+/usr/bin/grep -F -q 'assets/green-mountains.jpg' \
   "$STANDALONE_ROOT/docs/reference-background-prompt-guide.md"
 /usr/bin/grep -F -q 'https://github.com/Fei-Away/Codex-Dream-Skin/blob/main/windows/assets/theme.json' \
   "$STANDALONE_ROOT/docs/reference-background-prompt-guide.md"
@@ -329,8 +329,8 @@ fi
   done
   seed_bundled_presets
   seed_bundled_presets
-  [ -f "$themes/preset-gothic-void-crusade/theme.json" ] || exit 1
-  [ -f "$themes/preset-gothic-void-crusade/background.jpg" ] || exit 1
+  [ -f "$themes/preset-green-mountains/theme.json" ] || exit 1
+  [ -f "$themes/preset-green-mountains/background.jpg" ] || exit 1
   [ ! -e "$themes/preset-arina-hashimoto" ] || exit 1
   [ -f "$themes/custom-keepme/theme.json" ] || exit 1
   for id in $retired; do [ ! -e "$themes/$id" ] || exit 1; done
@@ -342,13 +342,13 @@ run_signed_runtime_switch_test() {
   local switch_home="$TMP/switch-home"
   local switch_state="$switch_home/Library/Application Support/CodexDreamSkinStudio"
   /bin/mkdir -p "$switch_state/themes/preset-switch-fixture" "$switch_state/theme"
-  /bin/cp "$ROOT/assets/portal-hero.png" "$switch_state/themes/preset-switch-fixture/background.png"
+  /bin/cp "$ROOT/assets/green-mountains.jpg" "$switch_state/themes/preset-switch-fixture/background.jpg"
   /usr/bin/printf '%s\n' \
-    '{"schemaVersion":1,"id":"preset-switch-fixture","name":"切换测试","image":"background.png"}' \
+    '{"schemaVersion":1,"id":"preset-switch-fixture","name":"切换测试","image":"background.jpg"}' \
     > "$switch_state/themes/preset-switch-fixture/theme.json"
-  /usr/bin/printf '%s\n' '{"schemaVersion":1,"id":"old","name":"旧主题","image":"old.png"}' \
+  /usr/bin/printf '%s\n' '{"schemaVersion":1,"id":"old","name":"旧主题","image":"old.jpg"}' \
     > "$switch_state/theme/theme.json"
-  /bin/cp "$ROOT/assets/portal-hero.png" "$switch_state/theme/old.png"
+  /bin/cp "$ROOT/assets/green-mountains.jpg" "$switch_state/theme/old.jpg"
   /usr/bin/printf '%s\n' '[data-ds-part="root"] { color: var(--ds-theme-color-text); }' \
     > "$switch_state/theme/theme.css"
   /bin/mkdir "$switch_state/.community-apply-test"
@@ -362,8 +362,8 @@ run_signed_runtime_switch_test() {
   ' "$SNAPSHOT_OUTPUT")"
   /usr/bin/cmp -s "$switch_state/theme/theme.json" \
     "$switch_state/.community-apply-test/active-before/theme.json"
-  /usr/bin/cmp -s "$switch_state/theme/old.png" \
-    "$switch_state/.community-apply-test/active-before/old.png"
+  /usr/bin/cmp -s "$switch_state/theme/old.jpg" \
+    "$switch_state/.community-apply-test/active-before/old.jpg"
   /usr/bin/cmp -s "$switch_state/theme/theme.css" \
     "$switch_state/.community-apply-test/active-before/theme.css"
   if /usr/bin/env HOME="$switch_home" NODE="$NODE" \
@@ -456,9 +456,9 @@ run_signed_runtime_switch_test() {
   /usr/bin/env HOME="$switch_home" NODE="$NODE" \
     "$ROOT/scripts/switch-theme-macos.sh" --id preset-switch-fixture --no-apply \
     --expect-fingerprint "$EXPECTED_FINGERPRINT" >/dev/null
-  /usr/bin/cmp -s "$switch_state/theme/background.png" \
-    "$switch_state/themes/preset-switch-fixture/background.png"
-  [ ! -e "$switch_state/theme/old.png" ]
+  /usr/bin/cmp -s "$switch_state/theme/background.jpg" \
+    "$switch_state/themes/preset-switch-fixture/background.jpg"
+  [ ! -e "$switch_state/theme/old.jpg" ]
   [ ! -e "$switch_state/theme/theme.css" ]
   "$NODE" -e '
     const fs = require("fs");
@@ -671,7 +671,7 @@ STATUS_PID=""
 # The common stop path must reject a real watcher running on 19341 when the
 # saved state claims 1934, even though nodePath/injectorPath/start-time all
 # match. This exercises the signal gate directly (status has its own matcher).
-"$NODE" "$ROOT/scripts/injector.mjs" --watch --port 19341 --theme-dir "$ROOT/presets/preset-gothic-void-crusade" \
+"$NODE" "$ROOT/scripts/injector.mjs" --watch --port 19341 --theme-dir "$ROOT/presets/preset-green-mountains" \
   >"$TMP/near-prefix-injector.out" 2>&1 &
 WATCH_PID="$!"
 /bin/sleep 0.2
@@ -749,9 +749,9 @@ else
 fi
 
 /bin/mkdir -p "$TMP/theme"
-/bin/cp "$ROOT/assets/portal-hero.png" "$TMP/theme/background.png"
+/bin/cp "$ROOT/assets/green-mountains.jpg" "$TMP/theme/background.jpg"
 "$NODE" "$ROOT/scripts/write-theme.mjs" custom --output-dir "$TMP/theme" \
-  --image background.png --name '测试主题' --tagline '测试口号' --quote 'TEST' \
+  --image background.jpg --name '测试主题' --tagline '测试口号' --quote 'TEST' \
   --accent '#11aa55' --secondary '#22bbcc' --highlight '#663399' >/dev/null
 PAYLOAD_JSON="$("$NODE" "$ROOT/scripts/injector.mjs" --check-payload --theme-dir "$TMP/theme")"
 "$NODE" -e '
@@ -763,15 +763,15 @@ PAYLOAD_JSON="$("$NODE" "$ROOT/scripts/injector.mjs" --check-payload --theme-dir
 "$NODE" -e '
   const value = JSON.parse(process.argv[1]);
   if (!value.pass || value.themeName !== "测试主题" || value.imageBytes < 1) process.exit(1);
-  if (value.artMetadata?.width !== 2168 || value.artMetadata?.height !== 725) process.exit(1);
-  if (!value.artMetadata.wide || value.artMetadata.aspect !== "ultrawide") process.exit(1);
+  if (value.artMetadata?.width !== 2400 || value.artMetadata?.height !== 1350) process.exit(1);
+  if (!value.artMetadata.wide || value.artMetadata.aspect !== "wide") process.exit(1);
   if (!Number.isFinite(value.timings?.buildMs) || value.timings.buildMs < 0) process.exit(1);
 ' "$PAYLOAD_JSON"
 
 /bin/mkdir -p "$TMP/explicit-theme"
-/bin/cp "$ROOT/assets/portal-hero.png" "$TMP/explicit-theme/background.png"
+/bin/cp "$ROOT/assets/green-mountains.jpg" "$TMP/explicit-theme/background.jpg"
 "$NODE" "$ROOT/scripts/write-theme.mjs" custom --output-dir "$TMP/explicit-theme" \
-  --image background.png --name '显式自适应主题' --appearance dark \
+  --image background.jpg --name '显式自适应主题' --appearance dark \
   --focus-x 0.12 --focus-y 0.88 --safe-area none --task-mode off >/dev/null
 EXPLICIT_PAYLOAD_JSON="$(
   "$NODE" "$ROOT/scripts/injector.mjs" --check-payload --theme-dir "$TMP/explicit-theme"
@@ -790,7 +790,7 @@ assert_write_theme_rejected() {
   local label="$1"
   shift
   if "$NODE" "$ROOT/scripts/write-theme.mjs" custom --output-dir "$TMP/explicit-theme" \
-    --image background.png "$@" >/dev/null 2>&1; then
+    --image background.jpg "$@" >/dev/null 2>&1; then
     printf 'write-theme unexpectedly accepted invalid %s.\n' "$label" >&2
     exit 1
   fi
@@ -804,7 +804,7 @@ assert_write_theme_rejected name-control --name $'unsafe\nname'
 assert_write_theme_rejected tagline-control --tagline $'unsafe\rtagline'
 assert_write_theme_rejected quote-control --quote $'unsafe\033quote'
 CONTROL_IMAGE=$'unsafe\nimage.jpg'
-/bin/cp "$TMP/explicit-theme/background.png" "$TMP/explicit-theme/$CONTROL_IMAGE"
+/bin/cp "$TMP/explicit-theme/background.jpg" "$TMP/explicit-theme/$CONTROL_IMAGE"
 if "$NODE" "$ROOT/scripts/write-theme.mjs" custom --output-dir "$TMP/explicit-theme" \
   --image "$CONTROL_IMAGE" >/dev/null 2>&1; then
   printf 'write-theme unexpectedly accepted a control-character image filename.\n' >&2
@@ -865,11 +865,11 @@ fi
 
 # A theme config or image symlink may resolve only inside its own theme root.
 /bin/mkdir -p "$TMP/symlink-outside" "$TMP/symlink-image-theme" "$TMP/symlink-config-theme"
-/bin/cp "$ROOT/assets/portal-hero.png" "$TMP/symlink-outside/background.png"
+/bin/cp "$ROOT/assets/green-mountains.jpg" "$TMP/symlink-outside/background.jpg"
 /usr/bin/printf '%s\n' \
-  '{"schemaVersion":1,"id":"symlink-image","name":"Symlink image","image":"background.png"}' \
+  '{"schemaVersion":1,"id":"symlink-image","name":"Symlink image","image":"background.jpg"}' \
   > "$TMP/symlink-image-theme/theme.json"
-/bin/ln -s "$TMP/symlink-outside/background.png" "$TMP/symlink-image-theme/background.png"
+/bin/ln -s "$TMP/symlink-outside/background.jpg" "$TMP/symlink-image-theme/background.jpg"
 if SYMLINK_IMAGE_OUTPUT="$(
   "$NODE" "$ROOT/scripts/injector.mjs" --check-payload --theme-dir "$TMP/symlink-image-theme" 2>&1
 )"; then
@@ -879,7 +879,7 @@ fi
 /usr/bin/printf '%s\n' "$SYMLINK_IMAGE_OUTPUT" | /usr/bin/grep -F -q \
   'Theme image must stay inside its theme directory'
 /usr/bin/printf '%s\n' \
-  '{"schemaVersion":1,"id":"symlink-config","name":"Symlink config","image":"background.png"}' \
+  '{"schemaVersion":1,"id":"symlink-config","name":"Symlink config","image":"background.jpg"}' \
   > "$TMP/symlink-outside/theme.json"
 /bin/ln -s "$TMP/symlink-outside/theme.json" "$TMP/symlink-config-theme/theme.json"
 if SYMLINK_CONFIG_OUTPUT="$(
@@ -1074,7 +1074,7 @@ CRLF_BACKUP="$TMP/config-crlf-backup.json"
 "$NODE" "$ROOT/scripts/theme-config.mjs" restore "$CRLF_CONFIG" "$CRLF_BACKUP" >/dev/null
 /usr/bin/cmp -s "$CRLF_CONFIG" "$TMP/original-crlf.toml"
 
-/usr/bin/env -u HOME /bin/bash -c '. "$1/scripts/common-macos.sh"; [ -n "$HOME" ] && [ "$SKIN_VERSION" = "1.5.11" ]' _ "$ROOT"
+/usr/bin/env -u HOME /bin/bash -c '. "$1/scripts/common-macos.sh"; [ -n "$HOME" ] && [ "$SKIN_VERSION" = "1.6.0" ]' _ "$ROOT"
 if [ "${CODEX_DREAM_SKIN_SKIP_DOCTOR:-0}" = "1" ]; then
   printf 'SKIP: Doctor requires an installed, signed Codex app.\n'
   DOCTOR_RESULT="skipped"

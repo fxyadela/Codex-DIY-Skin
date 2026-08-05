@@ -12,29 +12,29 @@ import {
 const here = path.dirname(fileURLToPath(import.meta.url));
 const macosRoot = path.resolve(here, "..");
 
-const portal = await fs.readFile(path.join(macosRoot, "assets", "portal-hero.png"));
-assert.deepEqual(readImageMetadata(portal, ".png"), {
-  width: 2168,
-  height: 725,
-  ratio: 2168 / 725,
+const greenMountains = await fs.readFile(path.join(macosRoot, "assets", "green-mountains.jpg"));
+assert.deepEqual(readImageMetadata(greenMountains, ".jpg"), {
+  width: 2400,
+  height: 1350,
+  ratio: 2400 / 1350,
   wide: true,
-  aspect: "ultrawide",
-  taskMode: "banner",
+  aspect: "wide",
+  taskMode: "ambient",
 });
-const malformedPng = Buffer.from(portal);
-malformedPng[0] = 0;
-assert.equal(readImageMetadata(malformedPng, ".png"), null);
+const malformedJpeg = Buffer.from(greenMountains);
+malformedJpeg[0] = 0;
+assert.equal(readImageMetadata(malformedJpeg, ".jpg"), null);
 
-const gothic = await fs.readFile(path.join(
+const bundledGreenMountains = await fs.readFile(path.join(
   macosRoot,
   "presets",
-  "preset-gothic-void-crusade",
+  "preset-green-mountains",
   "background.jpg",
 ));
-assert.deepEqual(readImageMetadata(gothic, ".jpg"), {
-  width: 2560,
-  height: 1440,
-  ratio: 2560 / 1440,
+assert.deepEqual(readImageMetadata(bundledGreenMountains, ".jpg"), {
+  width: 2400,
+  height: 1350,
+  ratio: 2400 / 1350,
   wide: true,
   aspect: "wide",
   taskMode: "ambient",

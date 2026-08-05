@@ -4,7 +4,7 @@ Codex DIY Skin is an **unofficial** customization project and is **not affiliate
 
 ## Software license
 
-The MIT License in `LICENSE` applies to the **software source code** in this repository (scripts, CSS, injectors, docs that describe the software, and the abstract demo asset generated for this repo).
+The MIT License in `LICENSE` applies to the **software source code** in this repository (scripts, CSS, injectors, and documentation that describes the software).
 
 It does **not** grant rights to:
 
@@ -13,30 +13,28 @@ It does **not** grant rights to:
 - Any user-supplied images or third-party artwork you drop into a theme
 - Character likenesses, franchise art, or celebrity imagery
 
-## Demo artwork
+## Green Mountains artwork
 
-`assets/portal-hero.png` is original abstract geometric art generated for this open-source repository (no characters). Replace it with your own image before shipping a branded theme to customers.
+`assets/green-mountains.jpg` and
+`presets/preset-green-mountains/background.jpg` are byte-identical copies of
+the single wallpaper intentionally bundled with this Skill. On 2026-08-05 the
+maintainer confirmed that they either created/generated this image or obtained
+public redistribution permission, and explicitly authorized publishing it in
+this GitHub repository. That statement is the redistribution basis recorded by
+this project; the repository does not claim which of those two provenance paths
+applies.
 
-## Gothic Void Crusade
-
-`presets/preset-gothic-void-crusade/background.jpg` was created and contributed
-by [seansong-ideogram](https://github.com/seansong-ideogram) through pull request
-[#134](https://github.com/Fei-Away/Codex-Dream-Skin/pull/134) for inclusion in
-this MIT-licensed project. It is the redistributable default artwork included in
-the public macOS and Windows installers. Its name and artwork do not imply
-OpenAI/Codex affiliation or endorsement.
-
-`docs/readme/codex-diy-skin-gothic-preview.jpg` is an upstream documentation
-screenshot of that contributed preset rendered in the official Codex app. It
-is included only to document the real skin effect. OpenAI/Codex UI, product
-names, and trademarks are not licensed under this repository's MIT license.
+The image and README previews made from it are not automatically relicensed as
+MIT software merely because they are stored beside MIT-licensed code. OpenAI/
+Codex UI, product names, and trademarks visible in documentation remain the
+property of their respective owners.
 
 ## Unverified reference material
 
-User-supplied portrait reference art is not part of this installable macOS
-subtree and is not covered by its MIT software license. Do not reintroduce it
-into a Skill, source installer, DMG, or theme feed without an independent
-likeness, model-output, and redistribution-rights review.
+Other user-supplied or third-party artwork is not part of this installable Skill
+and is not covered by its MIT software license. Do not add it to a source
+installer, release bundle, or theme feed without a separate redistribution-
+rights review.
 
 ## Runtime
 

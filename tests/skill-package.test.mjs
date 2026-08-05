@@ -40,14 +40,25 @@ test("downloaded Skill subtree contains the controller but no restricted portrai
     "scripts/delete-theme-macos.sh",
     "scripts/resume-dream-skin-macos.sh",
     "scripts/install-dream-skin-macos.sh",
-    "presets/preset-gothic-void-crusade/background.jpg",
+    "assets/green-mountains.jpg",
+    "presets/preset-green-mountains/background.jpg",
+    "docs/readme/codex-diy-skin-green-overview.jpg",
+    "docs/readme/codex-diy-skin-green-panel.jpg",
   ];
   for (const relative of required) await fs.access(path.join(root, relative));
   await assert.rejects(
     fs.access(path.join(root, "presets", "preset-arina-hashimoto", "background.jpg")),
     { code: "ENOENT" },
   );
+  await assert.rejects(
+    fs.access(path.join(root, "presets", "preset-gothic-void-crusade", "background.jpg")),
+    { code: "ENOENT" },
+  );
   const installer = await fs.readFile(path.join(root, "scripts", "install-dream-skin-macos.sh"), "utf8");
+  const readme = await fs.readFile(path.join(root, "README.md"), "utf8");
   assert.match(installer, /chmod 700 "\$temporary"\/\*\.command "\$temporary"\/scripts\/\*\.sh/,
     "the bootstrap must restore executable bits after GitHub ZIP download");
+  assert.match(readme, /内容玻璃层 65%–100%/);
+  assert.match(readme, /按钮、小窗口与透明度/);
+  assert.match(readme, /不是已经重启后的官方 Codex 实拍/);
 });

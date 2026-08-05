@@ -30,19 +30,19 @@ public func deduplicatedSavedThemes(
   return Array(selected.values)
 }
 
-private let bundledGothicAliases = Set([
-  "gothic-void-crusade",
-  "preset-gothic-void-crusade"
+private let bundledGreenMountainAliases = Set([
+  "green-mountains",
+  "preset-green-mountains"
 ])
 
 private func logicalThemeID(_ id: String) -> String {
   let normalized = id.lowercased()
-  return bundledGothicAliases.contains(normalized) ? "gothic-void-crusade" : normalized
+  return bundledGreenMountainAliases.contains(normalized) ? "green-mountains" : normalized
 }
 
 private func themePriority(_ theme: SavedThemeOption, currentID: String) -> Int {
   let id = theme.id.lowercased()
   if !currentID.isEmpty && id == currentID { return 0 }
-  if id == "preset-gothic-void-crusade" { return 1 }
+  if id == "preset-green-mountains" { return 1 }
   return 2
 }

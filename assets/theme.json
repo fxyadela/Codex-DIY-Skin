@@ -1,27 +1,34 @@
 {
   "schemaVersion": 1,
-  "id": "custom-1784123441349",
-  "name": "Dream Skin",
-  "brandSubtitle": "CODEX DREAM SKIN",
-  "tagline": "把喜欢的画面变成可交互的 Codex 工作台。",
+  "id": "preset-green-mountains",
+  "name": "绿色山水 · Green Mountains",
+  "brandSubtitle": "CODEX DIY SKIN",
+  "tagline": "慢一点，专注眼前这一刻。",
   "projectPrefix": "选择项目 · ",
   "projectLabel": "◉  选择项目",
-  "statusText": "THEME ONLINE",
-  "quote": "Make something wonderful",
-  "image": "portal-hero.png",
-  "colors": {
-    "background": "#F7F4F5",
-    "panel": "#FFFFFF",
-    "panelAlt": "#FFF7F8",
-    "accent": "#E25563",
-    "accentAlt": "#F07A86",
-    "secondary": "#F3A8AF",
-    "highlight": "#C93D4C",
-    "text": "#2B2224",
-    "muted": "#8A7A7D",
-    "line": "rgba(196, 120, 128, .22)"
+  "statusText": "GREEN MOUNTAINS ONLINE",
+  "quote": "LIVE THE MOMENT",
+  "image": "green-mountains.jpg",
+  "appearance": "auto",
+  "art": {
+    "focusX": 0.5,
+    "focusY": 0.5,
+    "safeArea": "left",
+    "taskMode": "ambient"
   },
-  "promoTitle": "感谢 Passion8 赞助",
-  "promoSub": "passion8.cc",
-  "promoUrl": "https://passion8.cc/register?aff=TuPe"
+  "colors": {
+    "background": "#071116",
+    "panel": "#0B1A20",
+    "panelAlt": "#10272C",
+    "accent": "#7CFF46",
+    "accentAlt": "#B8FF3D",
+    "secondary": "#36D7E8",
+    "highlight": "#86B890",
+    "text": "#E9FFF1",
+    "muted": "#9EBDB3",
+    "line": "rgba(124, 255, 70, .28)"
+  },
+  "promoTitle": "Codex DIY Skin",
+  "promoSub": "Green Mountains",
+  "promoUrl": "https://github.com/fxyadela/Codex-DIY-Skin"
 }
