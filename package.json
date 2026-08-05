@@ -1,10 +1,11 @@
 {
   "name": "codex-diy-skin",
-  "version": "1.5.11",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "./tests/run-tests.sh",
+    "test": "./tests/run-standalone-tests.sh",
+    "test:upstream": "./tests/run-tests.sh",
     "doctor": "./scripts/doctor-macos.sh"
   },
   "engines": {

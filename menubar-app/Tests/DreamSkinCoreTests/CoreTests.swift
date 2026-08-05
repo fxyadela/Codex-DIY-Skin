@@ -26,19 +26,19 @@ final class CoreTests: XCTestCase {
 
   func testSavedThemesCollapseOnlyBundledAliasAndKeepCurrentSelection() {
     let themes = [
-      SavedThemeOption(id: "gothic-void-crusade", name: "Gothic Void Crusade"),
-      SavedThemeOption(id: "preset-gothic-void-crusade", name: "Gothic Void Crusade"),
+      SavedThemeOption(id: "green-mountains", name: "Green Mountains"),
+      SavedThemeOption(id: "preset-green-mountains", name: "Green Mountains"),
       SavedThemeOption(id: "forest", name: "Forest"),
       SavedThemeOption(id: "preset-forest", name: "Forest")
     ]
 
     XCTAssertEqual(
-      Set(deduplicatedSavedThemes(themes, currentThemeID: "preset-gothic-void-crusade").map(\.id)),
-      Set(["preset-gothic-void-crusade", "forest", "preset-forest"])
+      Set(deduplicatedSavedThemes(themes, currentThemeID: "preset-green-mountains").map(\.id)),
+      Set(["preset-green-mountains", "forest", "preset-forest"])
     )
     XCTAssertEqual(
-      Set(deduplicatedSavedThemes(themes, currentThemeID: "gothic-void-crusade").map(\.id)),
-      Set(["gothic-void-crusade", "forest", "preset-forest"])
+      Set(deduplicatedSavedThemes(themes, currentThemeID: "green-mountains").map(\.id)),
+      Set(["green-mountains", "forest", "preset-forest"])
     )
   }
 

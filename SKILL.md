@@ -1,6 +1,6 @@
 ---
 name: codex-diy-skin
-description: Install, update, enable, customize, verify, repair, pause, or remove Codex DIY Skin and its persistent in-app skin button on macOS. Use when someone wants a reversible full-window wallpaper in the official Codex desktop app, wants to switch or add saved themes from inside Codex, or needs safe CDP troubleshooting without modifying the signed app bundle.
+description: Install, update, enable, customize, verify, repair, pause, or remove Codex DIY Skin and its persistent in-app skin button on macOS. Use when someone wants a reversible full-window wallpaper in the official Codex desktop app, wants to switch or add saved themes, adjust the 65%-100% content-glass opacity from inside Codex, or needs safe CDP troubleshooting without modifying the signed app bundle.
 ---
 
 # Codex DIY Skin
@@ -13,6 +13,8 @@ Install a reversible macOS skin plus an authenticated in-app **皮肤** button. 
 - A first live apply may require Codex to restart with a verified loopback CDP port. Obtain explicit permission before closing or restarting an already-running app.
 - The controller remains available after **暂停皮肤** while its verified control watcher and Codex session remain alive. A normal app relaunch without that local connection requires the Codex DIY Skin launcher again.
 - User-supplied wallpaper files stay local. Possession is not redistribution permission; never add them to a public repository or theme feed without verified rights.
+- The public Skill bundles only the authorized Green Mountains wallpaper. Its default asset and clean-install preset are byte-identical; do not reintroduce retired wallpapers during an update.
+- Content-glass opacity is an independent local preference from 65% through 100%. Never put it in a theme package, lower text/icon opacity, or accept an out-of-range value.
 - This Skill targets macOS and the official signed Codex desktop app with its bundled Node.js 20-or-newer runtime.
 - Existing installations continue to use the historical `~/.codex/codex-dream-skin-studio` engine path, `CodexDreamSkinStudio` state directory, and process labels. Preserve those compatibility identifiers so an update reuses themes and replaces the existing engine instead of creating a second installation.
 
@@ -52,7 +54,7 @@ Run the combined skin-and-controller check:
   --screenshot "$HOME/Desktop/Codex DIY Skin Verification.png"
 ```
 
-Inspect the screenshot. Require a visible **皮肤** button that does not cover native header controls, plus the real native sidebar, task content, project selector, and composer. Require no horizontal overflow. A copied file, successful process launch, or core wallpaper check alone is not proof that the button works.
+Inspect the screenshot. Require a visible **皮肤** button that does not cover native header controls, plus the real native sidebar, task content, project selector, and composer. Open the compact panel and confirm that the **内容玻璃层** slider is visible, bounded to 65%–100%, and changes content surfaces without fading text or icons. Require no horizontal overflow. A copied file, successful process launch, or core wallpaper check alone is not proof that the button works.
 
 ## Use the in-app button
 
@@ -62,6 +64,7 @@ The button provides these bounded actions:
 - Switch themes through the current lock, stable staging, content-fingerprint, Safe CSS, payload, and visible-renderer verification chain.
 - Add a local PNG, JPEG, WebP, HEIC, HEIF, or TIFF image up to 50 MB. The bridge accepts image bytes and a display name only; it never accepts a renderer-supplied filesystem path, URL, or command.
 - Generate a local solid-color wallpaper as a small PNG through the same bounded image path; no unsupported theme-schema fields are added.
+- Preview and save **内容玻璃层** opacity from 65% through 100%. The exact `{ value }` action persists to the private `controller-preferences.json` file with mode `0600`; it does not mutate or republish the active theme package.
 - Pause and resume the skin without inventing a fake “native” theme.
 - Move a non-active, non-bundled theme into the private recoverable `deleted-themes` directory. Active themes and bundled presets cannot be deleted from the button.
 

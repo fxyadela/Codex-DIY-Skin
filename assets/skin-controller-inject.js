@@ -26,10 +26,13 @@
   let themeList = null;
   let uploadInput = null;
   let colorInput = null;
+  let surfaceOpacityInput = null;
+  let surfaceOpacityOutput = null;
   let refreshButton = null;
   let open = false;
   let busy = false;
-  let snapshot = { session: "unknown", activeTheme: null, themes: [] };
+  let snapshot = { session: "unknown", activeTheme: null, surfaceOpacity: 1, themes: [] };
+  let surfaceOpacityPreview = null;
   let requestSequence = 0;
   let layoutFrame = null;
   let resizeObserver = null;
@@ -130,6 +133,19 @@
     .status { margin: 0 16px 12px; padding: 9px 11px; border-radius: 10px; background: var(--controller-bg-soft); color: var(--controller-muted); font-size: 11px; line-height: 1.4; }
     .status[data-kind="error"] { color: #ffaaa2; }
     .status[data-kind="success"] { color: color-mix(in srgb, var(--controller-accent) 70%, var(--controller-text)); }
+    .glass-control {
+      display: grid; gap: 8px; margin: 0 16px 13px; padding: 11px 12px 10px;
+      border: 1px solid var(--controller-line); border-radius: 11px; background: rgb(0 0 0 / .08);
+    }
+    .glass-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .glass-label { color: var(--controller-text); font-size: 12px; font-weight: 680; }
+    .glass-value { color: var(--controller-accent); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 720; }
+    .glass-help { margin: 0; color: var(--controller-muted); font-size: 10px; line-height: 1.35; }
+    .surface-opacity {
+      width: 100%; height: 18px; margin: 0; padding: 0; border: 0; background: transparent;
+      accent-color: var(--controller-accent); cursor: pointer; pointer-events: auto;
+    }
+    .surface-opacity:disabled { opacity: .48; cursor: not-allowed; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px 13px; }
     .action {
       min-height: 35px; border: 1px solid var(--controller-line); border-radius: 10px;
@@ -221,14 +237,37 @@
     if (refreshButton) refreshButton.disabled = busy;
     if (uploadInput) uploadInput.disabled = busy;
     if (colorInput) colorInput.disabled = busy;
+    if (surfaceOpacityInput) surfaceOpacityInput.disabled = busy;
     shadow?.querySelectorAll(".action").forEach((button) => { button.disabled = busy; });
     shadow?.querySelectorAll(".theme-button, .delete-button").forEach((button) => {
       button.disabled = busy || button.dataset.locked === "true";
     });
   };
 
+  const normalizedSurfaceOpacity = (value) => {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return 1;
+    return Math.min(1, Math.max(.65, Math.round(numeric * 100) / 100));
+  };
+
+  const applySurfaceOpacity = (value) => {
+    const normalized = normalizedSurfaceOpacity(value);
+    const percentage = Math.round(normalized * 100);
+    const serialized = String(normalized);
+    if (document.documentElement.style.getPropertyValue("--ds-theme-surface-opacity") !== serialized) {
+      document.documentElement.style.setProperty("--ds-theme-surface-opacity", serialized);
+    }
+    if (surfaceOpacityInput) {
+      surfaceOpacityInput.value = String(percentage);
+      surfaceOpacityInput.setAttribute("aria-valuetext", `${percentage}%`);
+    }
+    if (surfaceOpacityOutput) surfaceOpacityOutput.textContent = `${percentage}%`;
+    return normalized;
+  };
+
   const render = () => {
     if (!themeList || !toggleButton) return;
+    applySurfaceOpacity(surfaceOpacityPreview ?? snapshot.surfaceOpacity);
     const enabled = snapshot.session === "active";
     toggleButton.textContent = enabled ? "暂停皮肤" : "开启皮肤";
     toggleButton.dataset.action = enabled ? "pause-skin" : "enable-skin";
@@ -285,6 +324,7 @@
 
   const applyState = (result) => {
     if (result?.state && typeof result.state === "object") snapshot = result.state;
+    surfaceOpacityPreview = null;
     render();
   };
 
@@ -324,6 +364,28 @@
     }
   }
 
+  async function persistSurfaceOpacity() {
+    if (busy || !surfaceOpacityInput) return;
+    const previous = normalizedSurfaceOpacity(snapshot.surfaceOpacity);
+    const value = normalizedSurfaceOpacity(Number(surfaceOpacityInput.value) / 100);
+    surfaceOpacityPreview = value;
+    applySurfaceOpacity(value);
+    setBusy(true);
+    setMessage("正在保存内容玻璃层透明度…");
+    try {
+      const result = await request("set-surface-opacity", { value });
+      applyState(result);
+      setMessage(result.message || "透明度已保存", "success");
+    } catch (error) {
+      surfaceOpacityPreview = null;
+      applySurfaceOpacity(previous);
+      setMessage(error.message, "error");
+    } finally {
+      setBusy(false);
+      render();
+    }
+  }
+
   const setOpen = (value) => {
     open = Boolean(value);
     if (!host || !launcher) return;
@@ -340,6 +402,7 @@
     layoutFrame = requestAnimationFrame(() => {
       layoutFrame = null;
       if (!host) return;
+      applySurfaceOpacity(surfaceOpacityPreview ?? snapshot.surfaceOpacity);
       const width = Math.max(0, Number(innerWidth) || document.documentElement.clientWidth || 0);
       const shell = selectors.shellMain ? document.querySelector(selectors.shellMain) : null;
       const shellBox = shell?.getBoundingClientRect?.() ?? { left: 0, width };
@@ -383,6 +446,11 @@
           <button class="icon-button close" type="button" aria-label="关闭皮肤面板">×</button>
         </div>
         <p class="status" role="status" aria-live="polite">准备就绪</p>
+        <div class="glass-control">
+          <div class="glass-head"><label class="glass-label" for="surface-opacity">内容玻璃层</label><output class="glass-value" for="surface-opacity">100%</output></div>
+          <input class="surface-opacity" id="surface-opacity" type="range" min="65" max="100" step="1" value="100" aria-describedby="surface-opacity-help">
+          <p class="glass-help" id="surface-opacity-help">65%–100%，只调整内容底板，不会让文字一起变淡。</p>
+        </div>
         <div class="actions">
           <button class="action primary toggle" type="button">暂停皮肤</button>
           <button class="action upload" type="button">添加壁纸</button>
@@ -401,6 +469,8 @@
     themeList = shadow.querySelector(".themes");
     uploadInput = shadow.querySelector(".upload-input");
     colorInput = shadow.querySelector(".color-input");
+    surfaceOpacityInput = shadow.querySelector(".surface-opacity");
+    surfaceOpacityOutput = shadow.querySelector(".glass-value");
     refreshButton = shadow.querySelector(".refresh");
     setBusy(true);
     launcher.addEventListener("click", () => setOpen(!open));
@@ -412,6 +482,12 @@
     });
     shadow.querySelector(".upload").addEventListener("click", () => uploadInput.click());
     shadow.querySelector(".color").addEventListener("click", () => colorInput.click());
+    surfaceOpacityInput.addEventListener("input", () => {
+      if (busy) return;
+      surfaceOpacityPreview = normalizedSurfaceOpacity(Number(surfaceOpacityInput.value) / 100);
+      applySurfaceOpacity(surfaceOpacityPreview);
+    });
+    surfaceOpacityInput.addEventListener("change", persistSurfaceOpacity);
     colorInput.addEventListener("change", () => {
       const color = /^#[0-9a-f]{6}$/i.test(colorInput.value) ? colorInput.value.toUpperCase() : null;
       if (!color) { setMessage("纯色值无效，请重新选择。", "error"); return; }

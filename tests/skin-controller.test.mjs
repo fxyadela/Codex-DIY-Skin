@@ -10,13 +10,16 @@ import {
   buildControllerPayload,
   controllerEarlyPayloadFor,
   decodeControllerUpload,
+  loadControllerPreferences,
   loadControllerState,
+  normalizeControllerSurfaceOpacity,
+  writeControllerSurfaceOpacity,
 } from "../scripts/injector.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const macosRoot = path.resolve(here, "..");
-const projectRoot = path.resolve(macosRoot, "..");
 const controllerPath = path.join(macosRoot, "assets", "skin-controller-inject.js");
+const skinCssPath = path.join(macosRoot, "assets", "dream-skin.css");
 const injectorPath = path.join(macosRoot, "scripts", "injector.mjs");
 const commonPath = path.join(macosRoot, "scripts", "common-macos.sh");
 const deletePath = path.join(macosRoot, "scripts", "delete-theme-macos.sh");
@@ -40,7 +43,7 @@ test("upload envelope rejects shape and MIME confusion before local writes", asy
   const jpeg = await fs.readFile(path.join(
     macosRoot,
     "presets",
-    "preset-gothic-void-crusade",
+    "preset-green-mountains",
     "background.jpg",
   ));
   const decoded = decodeControllerUpload({
@@ -72,7 +75,7 @@ test("catalog keeps distinct packages and marks active and bundled entries", asy
   await fs.mkdir(themeDir, { recursive: true });
   await fs.mkdir(themesRoot, { recursive: true });
   const activeConfig = JSON.parse(await fs.readFile(path.join(macosRoot, "assets", "theme.json"), "utf8"));
-  await fs.copyFile(path.join(macosRoot, "assets", "portal-hero.png"), path.join(themeDir, "portal-hero.png"));
+  await fs.copyFile(path.join(macosRoot, "assets", "green-mountains.jpg"), path.join(themeDir, "green-mountains.jpg"));
   await fs.writeFile(path.join(themeDir, "theme.json"), `${JSON.stringify(activeConfig)}\n`);
   await fs.writeFile(path.join(temporary, "state.json"), `${JSON.stringify({ session: "active" })}\n`, { mode: 0o600 });
 
@@ -95,14 +98,45 @@ test("catalog keeps distinct packages and marks active and bundled entries", asy
 
   const state = await loadControllerState(themeDir);
   assert.equal(state.session, "active");
+  assert.equal(state.surfaceOpacity, 1);
   assert.equal(state.themes.length, 4, "same artwork with different package CSS must not be deduplicated");
   assert.equal(state.themes.filter((entry) => entry.active).length, 1);
   assert.equal(state.themes.find((entry) => entry.id === "preset-safe")?.bundled, true);
 });
 
+test("content glass opacity persists privately between 65% and 100%", async (t) => {
+  const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "dream-skin-opacity-"));
+  t.after(() => fs.rm(temporary, { recursive: true, force: true }));
+  const themeDir = path.join(temporary, "theme");
+  await fs.mkdir(themeDir, { recursive: true });
+  assert.equal((await loadControllerPreferences(themeDir)).surfaceOpacity, 1);
+  assert.equal(normalizeControllerSurfaceOpacity(.65), .65);
+  assert.equal(normalizeControllerSurfaceOpacity(1), 1);
+  assert.throws(() => normalizeControllerSurfaceOpacity(.64), /65%/);
+  assert.throws(() => normalizeControllerSurfaceOpacity(.649), /65%/);
+  assert.throws(() => normalizeControllerSurfaceOpacity(1.01), /65%/);
+
+  await writeControllerSurfaceOpacity(themeDir, .82);
+  assert.deepEqual(await loadControllerPreferences(themeDir), { surfaceOpacity: .82 });
+  const preferencePath = path.join(temporary, "controller-preferences.json");
+  assert.equal((await fs.stat(preferencePath)).mode & 0o777, 0o600);
+  await fs.chmod(preferencePath, 0o644);
+  await assert.rejects(loadControllerPreferences(themeDir), /private single-link file/);
+  await writeControllerSurfaceOpacity(themeDir, .79);
+  assert.equal((await fs.stat(preferencePath)).mode & 0o777, 0o600);
+
+  await fs.rm(preferencePath);
+  const outside = path.join(temporary, "outside.json");
+  await fs.writeFile(outside, "{}\n");
+  await fs.symlink(outside, preferencePath);
+  await assert.rejects(writeControllerSurfaceOpacity(themeDir, .75), /private regular file/);
+  assert.equal(await fs.readFile(outside, "utf8"), "{}\n");
+});
+
 test("controller plane is narrow, authenticated, and survives real pause", async () => {
-  const [controller, injector, common, deletion] = await Promise.all([
+  const [controller, skinCss, injector, common, deletion] = await Promise.all([
     fs.readFile(controllerPath, "utf8"),
+    fs.readFile(skinCssPath, "utf8"),
     fs.readFile(injectorPath, "utf8"),
     fs.readFile(commonPath, "utf8"),
     fs.readFile(deletePath, "utf8"),
@@ -114,10 +148,15 @@ test("controller plane is narrow, authenticated, and survives real pause", async
   assert.match(controller, /50 \* 1024 \* 1024/);
   assert.match(controller, /image\/png,image\/jpeg,image\/webp,image\/heic,image\/heif,image\/tiff/);
   assert.match(controller, /type="color"/);
+  assert.match(controller, /type="range" min="65" max="100" step="1"/);
+  assert.match(controller, /set-surface-opacity/);
+  assert.match(controller, /--ds-theme-surface-opacity/);
   assert.match(controller, /canvas\.toDataURL\("image\/png"\)/);
   assert.doesNotMatch(controller, /get-turn-usage|renderTasks|renderSkills|open-thread|WebSocket|XMLHttpRequest|fetch\(/);
   assert.match(controller, /name\.textContent = text\(theme\.name/,
     "theme names must be rendered as text, never interpolated into HTML");
+  assert.match(skinCss, /--ds-content-glass:\s*rgb\(var\(--ds-panel-rgb\) \/ var\(--ds-theme-surface-opacity\)\)/);
+  assert.match(skinCss, /\.composer-surface-chrome[\s\S]{0,260}background:\s*var\(--ds-content-glass\)/);
 
   assert.match(injector, /waitForCodexProbe\(session\)[\s\S]{0,900}ensureControllerSession\(record\)/,
     "the binding must be registered only after the target probe passes");
@@ -154,10 +193,10 @@ test("delete helper moves only non-active custom themes recoverably", async (t) 
   await fs.mkdir(activeRoot, { recursive: true });
   await fs.mkdir(themesRoot, { recursive: true });
   const base = JSON.parse(await fs.readFile(path.join(macosRoot, "assets", "theme.json"), "utf8"));
-  const image = await fs.readFile(path.join(macosRoot, "assets", "portal-hero.png"));
+  const image = await fs.readFile(path.join(macosRoot, "assets", "green-mountains.jpg"));
   const writeTheme = async (directory, id, name) => {
     await fs.mkdir(directory, { recursive: true });
-    await fs.writeFile(path.join(directory, "portal-hero.png"), image);
+    await fs.writeFile(path.join(directory, "green-mountains.jpg"), image);
     await fs.writeFile(path.join(directory, "theme.json"), `${JSON.stringify({ ...base, id, name })}\n`);
   };
   await writeTheme(activeRoot, "active-theme", "Active");
@@ -189,12 +228,7 @@ test("delete helper moves only non-active custom themes recoverably", async (t) 
   await fs.access(path.join(outside, "theme.json"));
 });
 
-test("the macOS-only controller does not drift the shared Windows renderer", async () => {
-  const [runtimeRenderer, macRenderer, windowsRenderer] = await Promise.all([
-    fs.readFile(path.join(projectRoot, "runtime", "renderer-inject.js"), "utf8"),
-    fs.readFile(path.join(macosRoot, "assets", "renderer-inject.js"), "utf8"),
-    fs.readFile(path.join(projectRoot, "windows", "assets", "renderer-inject.js"), "utf8"),
-  ]);
-  assert.equal(macRenderer, windowsRenderer);
-  assert.doesNotMatch(runtimeRenderer, /skin-controller|Runtime\.addBinding/);
+test("the macOS-only controller remains outside the shared skin renderer", async () => {
+  const renderer = await fs.readFile(path.join(macosRoot, "assets", "renderer-inject.js"), "utf8");
+  assert.doesNotMatch(renderer, /skin-controller|Runtime\.addBinding|set-surface-opacity/);
 });

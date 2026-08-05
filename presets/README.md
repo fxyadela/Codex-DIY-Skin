@@ -1,21 +1,21 @@
 # 预设主题 · Preset packs
 
-这个目录放 **Codex Dream Skin 的内置预设主题**。安装时 `install-dream-skin-macos.sh` 会把每个 `preset-*/` 幂等地播种到用户主题库 `~/Library/Application Support/CodexDreamSkinStudio/themes/`，装完即可在**菜单栏「已保存的主题」**或 `switch-theme-macos.sh --id <id>` 里直接切换。
+这个目录放 **Codex DIY Skin 的内置预设主题**。安装时 `install-dream-skin-macos.sh` 会把每个 `preset-*/` 幂等地播种到用户主题库 `~/Library/Application Support/CodexDreamSkinStudio/themes/`，装完即可在应用内「皮肤」小窗口或 `switch-theme-macos.sh --id <id>` 里直接切换。
 
 > This folder holds the bundled preset themes. Install seeds each `preset-*/` into the user theme library, so a fresh install ships with ready-to-use skins.
 
 ## 内置实测预设
 
 当前公开源码与 Skill 只内置
-`preset-gothic-void-crusade/`（Gothic Void Crusade）。它是社区作者提供并经
-许可记录的原创哥特科幻背景。曾经随源码保存的真人参考主题不再位于可安装
-的 `macos/` 子树中；未经确认的肖像或模型输出不得进入 Skill、DMG 或源码安装路径。
+`preset-green-mountains/`（绿色山水 · Green Mountains）。维护者已明确确认
+该图为自己创作/生成，或已获得公开再分发授权，并允许上传本 GitHub 仓库。
+仓库没有足够元数据区分这两种来源，因此不再编造更具体的作者归属。
 
 安装后可直接切换：
 
 ```bash
 ~/.codex/codex-dream-skin-studio/scripts/switch-theme-macos.sh \
-  --id preset-gothic-void-crusade
+  --id preset-green-mountains
 ```
 
 ## 一套预设的结构
@@ -36,7 +36,7 @@ preset-<slug>/
 
 ## theme.json 字段全解（投稿必读）
 
-以 `preset-gothic-void-crusade/theme.json` 为参考模板。除标注「可选」外均建议如实填写；文案留空会退回内置默认值，不会报错但会显得敷衍。
+以 `preset-green-mountains/theme.json` 为参考模板。除标注「可选」外均建议如实填写；文案留空会退回内置默认值。
 
 ### 文案字段（界面哪里能看到）
 
@@ -63,7 +63,7 @@ preset-<slug>/
 | `muted` | 次要文字与大多数描边（卡片/面板边框按它调透明度） |
 | `line` | 分隔线与细描边 |
 
-- 颜色必须与背景图协调：`accent` 建议直接从画面主体取色（Gothic 取的是烛金 `#c8a55a`）。
+- 颜色必须与背景图协调：`accent` 建议直接从画面主体取色（绿色山水预设使用亮绿 `#7CFF46`）。
 - 声明 `appearance: dark` 的主题请给暗底亮字；`light` 反之；`auto` 主题两种模式都要自查对比度。
 
 ### art 元数据
@@ -97,10 +97,10 @@ preset-<slug>/
 
 ```bash
 # 单独校验一套预设是否是合法可注入的主题包
-node macos/scripts/injector.mjs --check-payload --theme-dir macos/presets/preset-<slug>/
+node scripts/injector.mjs --check-payload --theme-dir presets/preset-<slug>/
 
-# 跑完整测试（含预设合法性 + 播种幂等）
-cd macos && npm test
+# 跑独立 Skill 仓库测试（含预设合法性与单壁纸边界）
+npm test
 ```
 
 `theme.json` 字段含义见 `../assets/theme.json` 与 `scripts/write-theme.mjs`；`colors` 十个键请与背景图协调（`accent` / `secondary` / `highlight` 会体现在原生控件的强调色上）。

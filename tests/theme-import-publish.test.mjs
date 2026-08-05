@@ -10,7 +10,7 @@ const projectRoot = path.resolve(macosRoot, "..");
 const publisher = path.join(macosRoot, "scripts", "publish-theme-import.mjs");
 const recoveryWrapper = path.join(macosRoot, "scripts", "recover-theme-imports-macos.sh");
 const killHook = path.join(here, "theme-import-kill-hook.cjs");
-const fixtureImage = path.join(macosRoot, "assets", "portal-hero.png");
+const fixtureImage = path.join(macosRoot, "assets", "green-mountains.jpg");
 const crossPlatformFixtureImage = path.join(
   projectRoot,
   "docs",

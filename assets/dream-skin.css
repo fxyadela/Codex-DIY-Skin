@@ -21,6 +21,8 @@
   --ds-accent-rgb: 130 152 163;
   --ds-secondary-rgb: 141 163 151;
   --ds-highlight-rgb: var(--ds-secondary-rgb);
+  --ds-theme-surface-opacity: 1;
+  --ds-content-glass: rgb(var(--ds-panel-rgb) / var(--ds-theme-surface-opacity));
   --ds-accent: var(--ds-green);
   --ds-accent-soft: var(--ds-lime);
   --ds-secondary: var(--ds-cyan);
@@ -512,19 +514,19 @@ html[data-dream-skin="active"] main:is(.main-surface, [data-app-shell-main-surfa
 
 html[data-dream-skin="active"] main:is(.main-surface, [data-app-shell-main-surface], [class*="_MainContentSurface_"])
   div[class~="bg-token-main-surface-primary"][class~="border-l"] {
-  background: rgb(var(--ds-panel-rgb) / .62) !important;
+  background: var(--ds-content-glass) !important;
   backdrop-filter: blur(10px) saturate(106%) !important;
 }
 
 html[data-dream-skin="active"] main:is(.main-surface, [data-app-shell-main-surface], [class*="_MainContentSurface_"]):not(:has([role="main"])) article {
   border: 1px solid rgb(var(--ds-muted-rgb) / .12);
-  background: rgb(var(--ds-panel-rgb) / .44);
+  background: var(--ds-content-glass);
   box-shadow: 0 8px 24px rgb(var(--ds-bg-rgb) / .10);
   backdrop-filter: blur(7px) saturate(105%);
 }
 
 html[data-dream-skin="active"][data-dream-shell="light"] main:is(.main-surface, [data-app-shell-main-surface], [class*="_MainContentSurface_"]):not(:has([role="main"])) article {
-  background: rgb(var(--ds-panel-rgb) / .72);
+  background: var(--ds-content-glass);
 }
 
 html[data-dream-skin="active"][data-dream-shell="light"]
@@ -840,7 +842,7 @@ html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) .gro
   text-align: center !important;
   border: 1px solid rgb(var(--ds-muted-rgb) / .18) !important;
   border-radius: 18px !important;
-  background: rgb(var(--ds-panel-rgb) / .90) !important;
+  background: var(--ds-content-glass) !important;
   color: var(--ds-text) !important;
   font-weight: 600 !important;
   line-height: 1.45 !important;
@@ -894,7 +896,7 @@ html[data-dream-skin="active"] .composer-surface-chrome {
   overflow: visible !important;
   border: 1px solid rgb(var(--ds-muted-rgb) / .18) !important;
   border-radius: 22px !important;
-  background: rgb(var(--ds-panel-rgb) / .94) !important;
+  background: var(--ds-content-glass) !important;
   box-shadow: 0 10px 28px rgb(var(--ds-bg-rgb) / .24) !important;
   backdrop-filter: blur(16px) saturate(108%) !important;
 }
@@ -956,7 +958,7 @@ html[data-dream-skin="active"]:not(:has(main:is(.main-surface, [data-app-shell-m
   overflow: visible !important;
   border: 1px solid rgb(var(--ds-muted-rgb) / .18) !important;
   border-radius: 22px !important;
-  background: rgb(var(--ds-panel-rgb) / .94) !important;
+  background: var(--ds-content-glass) !important;
   box-shadow: 0 10px 28px rgb(var(--ds-bg-rgb) / .24) !important;
   backdrop-filter: blur(16px) saturate(108%) !important;
 }
@@ -1075,7 +1077,7 @@ html[data-dream-skin="active"][data-dream-art-wide="true"] main:is(.main-surface
 
 html[data-dream-skin="active"][data-dream-art-wide="true"] main:is(.main-surface, [data-app-shell-main-surface], [class*="_MainContentSurface_"]):has([role="main"])
   [role="main"]:has([data-testid="home-icon"]) .group\/home-suggestions button {
-  background: rgb(var(--ds-panel-rgb) / .56) !important;
+  background: var(--ds-content-glass) !important;
   box-shadow:
     0 8px 22px rgb(var(--ds-bg-rgb) / .16),
     inset 0 0 0 1px rgb(var(--ds-muted-rgb) / .20) !important;
@@ -1083,7 +1085,7 @@ html[data-dream-skin="active"][data-dream-art-wide="true"] main:is(.main-surface
 }
 
 html[data-dream-skin="active"][data-dream-art-wide="true"] .composer-surface-chrome {
-  background: var(--ds-immersive-composer-solid) !important;
+  background: var(--ds-content-glass) !important;
   border: 0 !important;
   box-shadow:
     0 10px 30px rgb(var(--ds-bg-rgb) / .20),
@@ -1116,7 +1118,7 @@ html[data-dream-skin="active"] [class*="_homeUtilityBar_"] {
   margin-inline: 0 !important;
   padding-inline: 18px !important;
   border-radius: 22px 22px 0 0 !important;
-  background: rgb(var(--ds-panel-rgb) / .94) !important;
+  background: var(--ds-content-glass) !important;
   box-shadow:
     inset 1px 0 rgb(var(--ds-muted-rgb) / .18),
     inset -1px 0 rgb(var(--ds-muted-rgb) / .18),
@@ -1136,7 +1138,7 @@ html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]):has(
 }
 
 html[data-dream-skin="active"][data-dream-art-wide="true"] [class*="_homeUtilityBar_"] {
-  background: var(--ds-immersive-composer-solid) !important;
+  background: var(--ds-content-glass) !important;
   box-shadow:
     inset 1px 0 var(--ds-immersive-line),
     inset -1px 0 var(--ds-immersive-line),
@@ -1242,7 +1244,7 @@ html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) div:
   padding-top: 28px !important;
   border: 1px solid rgb(var(--ds-muted-rgb) / .16);
   border-bottom: 0;
-  background: rgb(var(--ds-panel-rgb) / .92) !important;
+  background: var(--ds-content-glass) !important;
 }
 
 html[data-dream-skin="active"] [role="main"]:has([data-testid="home-icon"]) div:has(> .horizontal-scroll-fade-mask .group\/project-selector)::before {

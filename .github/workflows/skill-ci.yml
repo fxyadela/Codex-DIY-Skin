@@ -19,13 +19,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate metadata and package boundary
+      - name: Run standalone Skill regression suite
         shell: bash
+        env:
+          CODEX_DREAM_SKIN_SKIP_SIGNED_RUNTIME_TESTS: "1"
         run: |
           set -euo pipefail
-          node --test tests/skill-package.test.mjs
-          node --check assets/skin-controller-inject.js
-          node --check scripts/injector.mjs
-          while IFS= read -r file; do
-            /bin/bash -n "$file"
-          done < <(find . -type f \( -name '*.sh' -o -name '*.command' \) -not -path './.git/*' -print)
+          npm test

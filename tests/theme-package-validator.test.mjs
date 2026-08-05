@@ -15,7 +15,7 @@ const validator = path.join(macosRoot, "assets", "theme-package-validator.mjs");
 const macosInjector = path.join(macosRoot, "scripts", "injector.mjs");
 const windowsInjector = path.join(projectRoot, "windows", "scripts", "injector.mjs");
 const importer = path.join(macosRoot, "scripts", "import-theme-zip-macos.sh");
-const fixtureImage = path.join(macosRoot, "assets", "portal-hero.png");
+const fixtureImage = path.join(macosRoot, "assets", "green-mountains.jpg");
 const tempRoot = await fs.mkdtemp(path.join("/tmp", "codex-dream-skin-package-contract-"));
 
 const colors = {
