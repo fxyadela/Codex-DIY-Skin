@@ -1,0 +1,31 @@
+name: Skill CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate installable Skill
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Validate metadata and package boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test tests/skill-package.test.mjs
+          node --check assets/skin-controller-inject.js
+          node --check scripts/injector.mjs
+          while IFS= read -r file; do
+            /bin/bash -n "$file"
+          done < <(find . -type f \( -name '*.sh' -o -name '*.command' \) -not -path './.git/*' -print)

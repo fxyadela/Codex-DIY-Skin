@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codex DIY Skin"
+  short_description: "Install a reversible in-app Codex skin button"
+  default_prompt: "Use $codex-diy-skin to install and visibly verify the in-app skin button on my macOS Codex app without modifying the signed app."
