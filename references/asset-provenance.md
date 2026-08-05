@@ -12,3 +12,11 @@
 ## User themes
 
 Images chosen through Customize belong to the user (or their licensors).
+
+## README Gothic preview
+
+- File: `docs/readme/codex-diy-skin-gothic-preview.jpg`
+- SHA-256: `3109b62c1fdcb242ab9901d2c0f37be865ad1043e78e2a20016bc2e2c7a98519`
+- Source: upstream Codex Dream Skin documentation screenshot
+- Artwork: Gothic Void Crusade, contributed by `seansong-ideogram` through upstream PR #134
+- Purpose: document the real Codex rendering effect; Codex UI and trademarks remain the property of their respective owners
