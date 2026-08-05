@@ -26,6 +26,11 @@ this MIT-licensed project. It is the redistributable default artwork included in
 the public macOS and Windows installers. Its name and artwork do not imply
 OpenAI/Codex affiliation or endorsement.
 
+`docs/readme/codex-diy-skin-gothic-preview.jpg` is an upstream documentation
+screenshot of that contributed preset rendered in the official Codex app. It
+is included only to document the real skin effect. OpenAI/Codex UI, product
+names, and trademarks are not licensed under this repository's MIT license.
+
 ## Unverified reference material
 
 User-supplied portrait reference art is not part of this installable macOS
